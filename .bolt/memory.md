@@ -12,19 +12,22 @@
 
 ## Visual design & UX direction
 
-- Primary CTA is styled to strongly stand out: soft lime glow, gentle pulse animation, and an expanding ring effect to draw the eye.
-- Hover state intensifies the glow (interactive feedback pattern).
-- Respects `prefers-reduced-motion`: pulse/ring animations are disabled for users with reduced-motion settings.
+- Primary CTA styled to strongly stand out: soft lime glow, gentle pulse animation, expanding ring effect; hover intensifies the glow.
+- Page background now features two large soft glows (lime + violet) in top-left and bottom-right corners that "breathe"/pulse permanently — user wants ambient animation always on, not only on interaction.
+- Respects `prefers-reduced-motion`: pulse/ring/background animations are disabled for users with reduced-motion settings.
 - Framework: Angular.
 
 ## Decisions, constraints & rationale
 
-- Chose animation-based emphasis (glow + pulse + ring) over simple color change so the launch button is unmistakably the primary action.
-- Accessibility was treated as a constraint: decorative animation must degrade gracefully under reduced-motion preferences.
+- Animation-based emphasis (glow + pulse + ring) chosen over simple color change so the launch button is unmistakably the primary action.
+- User explicitly wants the glow animation applied at all times (background included), so ambient animation is persistent by design.
+- Accessibility constraint: decorative animation must degrade gracefully under reduced-motion preferences.
 - Build verification is part of the change workflow.
+- Known environment note: a "Cannot write private member" dev-server error appeared; project compiles fine, so it's a serve-process hiccup — restarting the dev server clears it.
 
 ## Open questions & assumptions
 
 - Assumed "launch button" refers to the "Launch the celebration" button; confirm if another control was meant.
 - The celebration action's full behavior (what it launches) is not yet documented in memory.
-- Color system/typography not yet established as a broader theme — lime highlight may or may not match a defined palette.
+- Lime highlight may or may not belong to a defined palette; violet was added alongside lime for the background glows without a broader theme definition.
+- Confirm whether always-on background pulse should also respect reduced-motion beyond current handling (it currently does).
