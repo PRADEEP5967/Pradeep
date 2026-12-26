@@ -2,32 +2,32 @@
 
 ## Product intent & audience
 
-- App centers on a celebratory action: a primary "Launch the celebration" button triggers an event (likely confetti/celebration flow).
-- Audience is general/consumer; expected to interact primarily via a single prominent call-to-action.
+- App centers on a celebratory action: a primary "Launch the celebration" button triggers a celebration flow — fireworks plus a full-screen confetti burst.
+- Confetti: 160 pieces in seven bright colors (lime, pink, teal, violet, gold, orange, white), shooting from both bottom corners, tumbling/flipping, fluttering down, then fading.
+- Audience is general/consumer; primary interaction is a single prominent call-to-action.
+- Framework: Angular.
 
 ## Brand personality & voice
 
-- Playful, energetic, celebratory tone inferred from the launch/celebration concept.
-- UI leans toward fun emphasis (glow, pulse) rather than corporate minimalism.
+- Playful, energetic, celebratory tone; fun emphasis (glow, pulse, particles) over corporate minimalism.
 
 ## Visual design & UX direction
 
-- Primary CTA styled to strongly stand out: soft lime glow, gentle pulse animation, expanding ring effect; hover intensifies the glow.
-- Page background now features two large soft glows (lime + violet) in top-left and bottom-right corners that "breathe"/pulse permanently — user wants ambient animation always on, not only on interaction.
-- Respects `prefers-reduced-motion`: pulse/ring/background animations are disabled for users with reduced-motion settings.
-- Framework: Angular.
+- Primary CTA styled to strongly stand out: soft lime glow, gentle pulse animation, expanding ring effect; hover intensifies glow.
+- Page background has two large ambient glows (lime + violet) in top-left/bottom-right that "breathe" permanently — always-on by user preference, not only on interaction.
+- Celebration feedback is layered: confetti rides on top of existing fireworks.
+- Respects `prefers-reduced-motion`: confetti, fireworks, pulse/ring, and background animations are disabled for reduced-motion users (they get a friendly toast instead).
 
 ## Decisions, constraints & rationale
 
-- Animation-based emphasis (glow + pulse + ring) chosen over simple color change so the launch button is unmistakably the primary action.
-- User explicitly wants the glow animation applied at all times (background included), so ambient animation is persistent by design.
-- Accessibility constraint: decorative animation must degrade gracefully under reduced-motion preferences.
+- Animation-based emphasis (glow + pulse + ring) chosen so the launch button is unmistakably the primary action.
+- Ambient animation is persistent by design (user's explicit preference).
+- Accessibility constraint: decorative animation must degrade gracefully under reduced-motion; confetti follows the same pattern.
 - Build verification is part of the change workflow.
-- Known environment note: a "Cannot write private member" dev-server error appeared; project compiles fine, so it's a serve-process hiccup — restarting the dev server clears it.
+- Known environment note: a "Cannot write private member" dev-server error is a serve-process hiccup, not a code problem — restarting the dev server clears it; project compiles cleanly.
 
 ## Open questions & assumptions
 
-- Assumed "launch button" refers to the "Launch the celebration" button; confirm if another control was meant.
-- The celebration action's full behavior (what it launches) is not yet documented in memory.
-- Lime highlight may or may not belong to a defined palette; violet was added alongside lime for the background glows without a broader theme definition.
-- Confirm whether always-on background pulse should also respect reduced-motion beyond current handling (it currently does).
+- The celebration action's broader purpose (what it ultimately launches) is not yet documented.
+- Lime highlight may or may not belong to a defined palette; violet and the seven confetti colors were chosen without a broader theme definition.
+- Confirm whether always-on background pulse should extend reduced-motion handling beyond current behavior (it currently does respect it).

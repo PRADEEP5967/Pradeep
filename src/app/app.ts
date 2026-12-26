@@ -20,6 +20,19 @@ interface Particle {
   c: string;
 }
 
+interface Confetti {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  w: number;
+  h: number;
+  rot: number;
+  vr: number;
+  life: number;
+  c: string;
+}
+
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
@@ -41,6 +54,7 @@ export class App implements AfterViewInit, OnDestroy {
   private dpr = 1;
 
   private particles: Particle[] = [];
+  private confetti: Confetti[] = [];
 
   private target = new Date(2027, 0, 1, 0, 0, 0).getTime();
 
@@ -61,6 +75,16 @@ export class App implements AfterViewInit, OnDestroy {
     '#a99aff',
     '#ff9acb',
     '#75e7d2'
+  ];
+
+  private readonly confettiColors = [
+    '#d8ff65',
+    '#ff9acb',
+    '#75e7d2',
+    '#a99aff',
+    '#ffd166',
+    '#ff8f5e',
+    '#ffffff'
   ];
 
   ngAfterViewInit(): void {
@@ -252,6 +276,50 @@ export class App implements AfterViewInit, OnDestroy {
     }
   };
 
+  // Create confetti pieces spreading across the screen
+  private burstConfetti(): void {
+
+    const count = 160;
+
+    for (let i = 0; i < count; i++) {
+
+      const fromLeft = i % 2 === 0;
+
+      const originX = fromLeft
+        ? this.width * -0.02
+        : this.width * 1.02;
+
+      const angle = (fromLeft ? -0.35 : Math.PI + 0.35)
+        + (Math.random() * 0.7 - 0.35);
+
+      const speed = Math.random() * 14 + 9;
+
+      this.confetti.push({
+
+        x: originX,
+        y: this.height * (0.62 + Math.random() * 0.2),
+
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - Math.random() * 6,
+
+        w: Math.random() * 6 + 5,
+        h: Math.random() * 4 + 8,
+
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.3,
+
+        life: 1,
+
+        c: this.confettiColors[
+          Math.floor(Math.random() * this.confettiColors.length)
+        ]
+
+      });
+
+    }
+
+  }
+
   private resizeCanvas(): void {
 
     if (!this.canvas || !this.ctx) return;
@@ -326,6 +394,10 @@ export class App implements AfterViewInit, OnDestroy {
       particle => particle.life > 0
     );
 
+    this.confetti = this.confetti.filter(
+      piece => piece.life > 0 && piece.y <= this.height + 40
+    );
+
     for (const p of this.particles) {
 
       p.x += p.vx;
@@ -354,6 +426,45 @@ export class App implements AfterViewInit, OnDestroy {
 
     }
 
+    for (const piece of this.confetti) {
+
+      piece.x += piece.vx;
+      piece.y += piece.vy;
+
+      piece.vy += 0.16;
+      piece.vx *= 0.99;
+      piece.vy *= 0.995;
+
+      piece.rot += piece.vr;
+
+      piece.life -= 0.004;
+
+      this.ctx.save();
+
+      this.ctx.globalAlpha = Math.max(0, piece.life);
+      this.ctx.translate(piece.x, piece.y);
+      this.ctx.rotate(piece.rot);
+
+      this.ctx.fillStyle = piece.c;
+
+      this.ctx.beginPath();
+
+      this.ctx.ellipse(
+        0,
+        0,
+        piece.w / 2,
+        piece.h / 2 * Math.abs(Math.cos(piece.rot * 1.7)),
+        0,
+        0,
+        Math.PI * 2
+      );
+
+      this.ctx.fill();
+
+      this.ctx.restore();
+
+    }
+
     this.ctx.globalAlpha = 1;
 
     this.animationFrame =
@@ -368,6 +479,8 @@ export class App implements AfterViewInit, OnDestroy {
       this.showToast('Here’s to a brilliant 2027! ✨');
       return;
     }
+
+    this.burstConfetti();
 
     for (let i = 0; i < 7; i++) {
 
@@ -526,6 +639,8 @@ export class App implements AfterViewInit, OnDestroy {
     if (this.animationFrame !== undefined) {
       cancelAnimationFrame(this.animationFrame);
     }
+
+    this.confetti = [];
 
     this.timeoutIds.forEach(id => {
       window.clearTimeout(id);
