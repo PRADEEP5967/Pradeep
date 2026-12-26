@@ -26,7 +26,7 @@
     .primary{position:relative;overflow:hidden}
     .primary:after{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:buttonShine 4s ease-in-out infinite}
     @keyframes buttonShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
-    @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;filter:none}.ambient-light{display:none}.year-card:after,.brand-mark,.primary:after{animation:none}}
+    @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;filter:none}.ambient-light{display:none}.year-card:after,.brand-mark,.primary:after{animation:none}.primary,.primary:before{animation:none}.primary:before{display:none}}
     .shell{width:min(1160px,calc(100% - 44px));margin:auto;min-height:100vh;display:flex;flex-direction:column}
     nav{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
     .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.03em}
@@ -48,7 +48,11 @@
     button{font:600 13px 'DM Sans',sans-serif;border:0;border-radius:100px;padding:14px 19px;cursor:pointer;transition:.22s}
     button:hover{transform:translateY(-3px)}
     button:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
-    .primary{background:var(--lime);color:#11150a;box-shadow:0 7px 28px rgba(216,255,101,.15)}
+    .primary{position:relative;background:var(--lime);color:#11150a;box-shadow:0 7px 28px rgba(216,255,101,.15);animation:launchGlow 2.2s ease-in-out infinite}
+    .primary:before{content:"";position:absolute;inset:-4px;border-radius:100px;border:2px solid rgba(216,255,101,.55);animation:launchRing 2.2s ease-out infinite;pointer-events:none}
+    @keyframes launchGlow{0%,100%{box-shadow:0 7px 28px rgba(216,255,101,.18),0 0 0 rgba(216,255,101,0)}50%{box-shadow:0 7px 34px rgba(216,255,101,.42),0 0 26px rgba(216,255,101,.32)}}
+    @keyframes launchRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.14);opacity:0}}
+    .primary:hover{animation-play-state:paused;box-shadow:0 10px 40px rgba(216,255,101,.55),0 0 34px rgba(216,255,101,.4)}
     .ghost{background:rgba(255,255,255,.045);color:#f2f2f7;border:1px solid var(--line)}
     .visual{position:relative;min-height:475px;display:grid;place-items:center}
     .orbit{position:absolute;width:min(420px,90vw);aspect-ratio:1;border:1px solid rgba(255,255,255,.11);border-radius:50%;animation:rotate 38s linear infinite}
