@@ -1,0 +1,536 @@
+
+import {
+  Component,
+  signal,
+  AfterViewInit,
+  OnDestroy,
+  ElementRef,
+  inject
+} from '@angular/core';
+
+import { RouterOutlet } from '@angular/router';
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  r: number;
+  c: string;
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+})
+export class App implements AfterViewInit, OnDestroy {
+
+  protected readonly title = signal('Pradeep');
+
+  private host = inject(ElementRef<HTMLElement>);
+
+  private canvas!: HTMLCanvasElement;
+  private ctx!: CanvasRenderingContext2D;
+  private ambient!: HTMLElement;
+
+  private width = 0;
+  private height = 0;
+  private dpr = 1;
+
+  private particles: Particle[] = [];
+
+  private target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+  private countdownTimer: number | undefined;
+  private toastTimer: number | undefined;
+  private animationFrame: number | undefined;
+
+  private timeoutIds: number[] = [];
+
+  private observer?: IntersectionObserver;
+  private celebrateButton?: HTMLElement;
+  private wishButton?: HTMLElement;
+  private documentVisible = true;
+
+  private readonly palette = [
+    '#d8ff65',
+    '#ffffff',
+    '#a99aff',
+    '#ff9acb',
+    '#75e7d2'
+  ];
+
+  ngAfterViewInit(): void {
+    this.initializeRevealAnimation();
+    this.initializeAmbientLight();
+    this.initializeCountdown();
+    this.initializeFireworks();
+    this.initializeButtons();
+  }
+
+  // Smooth text and section reveal animation
+  private initializeRevealAnimation(): void {
+
+    const revealItems =
+      this.host.nativeElement.querySelectorAll('.reveal');
+
+    if ('IntersectionObserver' in window) {
+
+      this.observer = new IntersectionObserver(
+        entries => {
+
+          entries.forEach(entry => {
+
+            if (entry.isIntersecting) {
+
+              entry.target.classList.add('visible');
+
+              this.observer?.unobserve(entry.target);
+
+            }
+
+          });
+
+        },
+        { threshold: 0.12 }
+      );
+
+      revealItems.forEach((item: Element) => {
+        this.observer?.observe(item);
+      });
+
+    } else {
+
+      revealItems.forEach((item: Element) => {
+        item.classList.add('visible');
+      });
+
+    }
+  }
+
+  // Ambient light follows mouse pointer
+  private initializeAmbientLight(): void {
+
+    this.ambient =
+      this.host.nativeElement.querySelector('#ambient')!;
+
+    if (!this.ambient) return;
+
+    window.addEventListener(
+      'pointermove',
+      this.handlePointerMove,
+      { passive: true }
+    );
+
+  }
+
+  private handlePointerMove = (event: PointerEvent): void => {
+
+    if (!this.ambient) return;
+
+    this.ambient.style.left = `${event.clientX}px`;
+    this.ambient.style.top = `${event.clientY}px`;
+
+  };
+
+  // New Year countdown
+  private initializeCountdown(): void {
+
+    this.updateCountdown();
+
+    this.countdownTimer = window.setInterval(() => {
+      this.updateCountdown();
+    }, 1000);
+
+  }
+
+  private pad(value: number, size = 2): string {
+    return String(value).padStart(size, '0');
+  }
+
+  private updateCountdown(): void {
+
+    const left = Math.max(0, this.target - Date.now());
+
+    const days = Math.floor(left / 86400000);
+
+    const hours = Math.floor(
+      (left % 86400000) / 3600000
+    );
+
+    const minutes = Math.floor(
+      (left % 3600000) / 60000
+    );
+
+    const seconds = Math.floor(
+      (left % 60000) / 1000
+    );
+
+    this.setText('#days', this.pad(days, 3));
+    this.setText('#hours', this.pad(hours));
+    this.setText('#minutes', this.pad(minutes));
+    this.setText('#seconds', this.pad(seconds));
+
+    if (left === 0) {
+
+      this.setText(
+        '.count-label',
+        'Welcome to 2027 — make it unforgettable!'
+      );
+
+      if (this.countdownTimer !== undefined) {
+        window.clearInterval(this.countdownTimer);
+        this.countdownTimer = undefined;
+      }
+
+    }
+
+  }
+
+  private setText(selector: string, value: string): void {
+
+    const element =
+      this.host.nativeElement.querySelector(selector);
+
+    if (element) {
+      element.textContent = value;
+    }
+
+  }
+
+  // Canvas fireworks initialization
+  private initializeFireworks(): void {
+
+    this.canvas =
+      this.host.nativeElement.querySelector('#fx')!;
+
+    if (!this.canvas) return;
+
+    const context = this.canvas.getContext('2d');
+
+    if (!context) return;
+
+    this.ctx = context;
+
+    this.resizeCanvas();
+
+    window.addEventListener('resize', this.handleResize);
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
+
+    this.animateFireworks();
+
+    this.addTimeout(() => {
+      this.burst(
+        this.width * 0.5,
+        this.height * 0.25,
+        55
+      );
+    }, 900);
+
+  }
+
+  private handleResize = (): void => {
+    this.resizeCanvas();
+  };
+
+  private handleVisibilityChange = (): void => {
+    this.documentVisible = !document.hidden;
+
+    if (!this.documentVisible) {
+      if (this.animationFrame !== undefined) {
+        cancelAnimationFrame(this.animationFrame);
+        this.animationFrame = undefined;
+      }
+      return;
+    }
+
+    if (this.ctx && this.animationFrame === undefined) {
+      this.animateFireworks();
+    }
+  };
+
+  private resizeCanvas(): void {
+
+    if (!this.canvas || !this.ctx) return;
+
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+
+    this.canvas.width = this.width * this.dpr;
+    this.canvas.height = this.height * this.dpr;
+
+    this.ctx.setTransform(
+      this.dpr,
+      0,
+      0,
+      this.dpr,
+      0,
+      0
+    );
+
+  }
+
+  // Create fireworks particles
+  private burst(
+    x: number,
+    y: number,
+    count = 90
+  ): void {
+
+    for (let i = 0; i < count; i++) {
+
+      const angle = Math.random() * Math.PI * 2;
+
+      const speed = Math.random() * 5 + 1.2;
+
+      this.particles.push({
+
+        x,
+        y,
+
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+
+        life: 1,
+
+        r: Math.random() * 2 + 0.7,
+
+        c: this.palette[
+          Math.floor(Math.random() * this.palette.length)
+        ]
+
+      });
+
+    }
+
+  }
+
+  // Animate fireworks
+  private animateFireworks = (): void => {
+
+    if (!this.ctx) return;
+
+    this.ctx.clearRect(
+      0,
+      0,
+      this.width,
+      this.height
+    );
+
+    this.particles = this.particles.filter(
+      particle => particle.life > 0
+    );
+
+    for (const p of this.particles) {
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      p.vy += 0.045;
+      p.vx *= 0.986;
+
+      p.life -= 0.012;
+
+      this.ctx.globalAlpha = Math.max(0, p.life);
+
+      this.ctx.fillStyle = p.c;
+
+      this.ctx.beginPath();
+
+      this.ctx.arc(
+        p.x,
+        p.y,
+        p.r,
+        0,
+        Math.PI * 2
+      );
+
+      this.ctx.fill();
+
+    }
+
+    this.ctx.globalAlpha = 1;
+
+    this.animationFrame =
+      requestAnimationFrame(this.animateFireworks);
+
+  };
+
+  // Celebrate button
+  private celebrate(): void {
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.showToast('Here’s to a brilliant 2027! ✨');
+      return;
+    }
+
+    for (let i = 0; i < 7; i++) {
+
+      this.addTimeout(() => {
+
+        this.burst(
+          this.width * (0.08 + Math.random() * 0.84),
+          this.height * (0.12 + Math.random() * 0.55),
+          75
+        );
+
+      }, i * 150);
+
+    }
+
+    this.showToast('Here’s to a brilliant 2027! ✨');
+
+  }
+
+  // Button event listeners
+  private initializeButtons(): void {
+
+    this.celebrateButton =
+      this.host.nativeElement.querySelector('#celebrate');
+
+    this.wishButton =
+      this.host.nativeElement.querySelector('#wish');
+
+    this.celebrateButton?.addEventListener(
+      'click',
+      this.handleCelebrate
+    );
+
+    this.wishButton?.addEventListener(
+      'click',
+      this.handleWish
+    );
+
+  }
+
+  private handleCelebrate = (): void => {
+    this.celebrate();
+  };
+
+  private handleWish = async (): Promise<void> => {
+
+    const message =
+      'Happy New Year 2027! May this year bring new hopes, happiness, good health and success. Best wishes, Pradeep Sahani.';
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(message);
+      } else if (!this.copyWithFallback(message)) {
+        throw new Error('Clipboard access is unavailable');
+      }
+
+      this.showToast(
+        'New Year wish copied — share the good vibes!'
+      );
+
+    } catch {
+      this.showToast(`Copy unavailable: ${message}`);
+
+    }
+
+  };
+
+  private copyWithFallback(message: string): boolean {
+    const textarea = document.createElement('textarea');
+    textarea.value = message;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    const copied = document.execCommand('copy');
+    textarea.remove();
+    return copied;
+  }
+
+  // Display notification
+  private showToast(message: string): void {
+
+    const toast =
+      this.host.nativeElement.querySelector('#toast');
+
+    if (!toast) return;
+
+    toast.textContent = message;
+
+    toast.classList.add('show');
+
+    if (this.toastTimer !== undefined) {
+      window.clearTimeout(this.toastTimer);
+    }
+
+    this.toastTimer = window.setTimeout(() => {
+
+      toast.classList.remove('show');
+
+    }, 2600);
+
+  }
+
+  // Manage animation timeouts
+  private addTimeout(
+    callback: () => void,
+    delay: number
+  ): void {
+
+    const id = window.setTimeout(callback, delay);
+
+    this.timeoutIds.push(id);
+
+  }
+
+  // Clean up resources when component is destroyed
+  ngOnDestroy(): void {
+
+    this.observer?.disconnect();
+
+    window.removeEventListener(
+      'pointermove',
+      this.handlePointerMove
+    );
+
+    window.removeEventListener(
+      'resize',
+      this.handleResize
+    );
+
+    document.removeEventListener(
+      'visibilitychange',
+      this.handleVisibilityChange
+    );
+
+    this.celebrateButton?.removeEventListener(
+      'click',
+      this.handleCelebrate
+    );
+
+    this.wishButton?.removeEventListener(
+      'click',
+      this.handleWish
+    );
+
+    if (this.countdownTimer !== undefined) {
+      window.clearInterval(this.countdownTimer);
+    }
+
+    if (this.toastTimer !== undefined) {
+      window.clearTimeout(this.toastTimer);
+    }
+
+    if (this.animationFrame !== undefined) {
+      cancelAnimationFrame(this.animationFrame);
+    }
+
+    this.timeoutIds.forEach(id => {
+      window.clearTimeout(id);
+    });
+
+  }
+
+}
