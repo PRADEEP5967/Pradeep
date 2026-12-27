@@ -60,6 +60,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   private countdownTimer: number | undefined;
   private toastTimer: number | undefined;
+  private celebrationTimer: number | undefined;
   private animationFrame: number | undefined;
 
   private timeoutIds: number[] = [];
@@ -93,6 +94,38 @@ export class App implements AfterViewInit, OnDestroy {
     this.initializeCountdown();
     this.initializeFireworks();
     this.initializeButtons();
+    this.initializeCelebrationLoop();
+  }
+
+  // Continuous celebration: fireworks and confetti on repeat
+  private initializeCelebrationLoop(): void {
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    this.celebrationTimer = window.setInterval(() => {
+
+      if (!this.documentVisible || !this.ctx) return;
+
+      for (let i = 0; i < 3; i++) {
+
+        this.addTimeout(() => {
+
+          this.burst(
+            this.width * (0.1 + Math.random() * 0.8),
+            this.height * (0.12 + Math.random() * 0.5),
+            55
+          );
+
+        }, i * 260);
+
+      }
+
+      this.burstConfetti();
+
+    }, 4200);
+
   }
 
   // Smooth text and section reveal animation
@@ -630,6 +663,10 @@ export class App implements AfterViewInit, OnDestroy {
 
     if (this.countdownTimer !== undefined) {
       window.clearInterval(this.countdownTimer);
+    }
+
+    if (this.celebrationTimer !== undefined) {
+      window.clearInterval(this.celebrationTimer);
     }
 
     if (this.toastTimer !== undefined) {

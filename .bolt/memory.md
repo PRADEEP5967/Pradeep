@@ -2,10 +2,9 @@
 
 ## Product intent & audience
 
-- App centers on a celebratory action: a primary "Launch the celebration" button triggers a celebration flow — fireworks plus a full-screen confetti burst.
-- Confetti: 160 pieces in seven bright colors (lime, pink, teal, violet, gold, orange, white), shooting from both bottom corners, tumbling/flipping, fluttering down, then fading.
-- Audience is general/consumer; primary interaction is a single prominent call-to-action.
-- Framework: Angular.
+- Celebration app: fireworks + confetti experience. Originally triggered by a "Launch the celebration" button; now the celebration runs **automatically and continuously** — fireworks and confetti burst fire on load and repeat every few seconds without any click, pausing when the tab isn't visible.
+- The button remains as an optional trigger for an extra big burst on demand.
+- Audience is general/consumer. Framework: Angular.
 
 ## Brand personality & voice
 
@@ -13,21 +12,24 @@
 
 ## Visual design & UX direction
 
-- Primary CTA styled to strongly stand out: soft lime glow, gentle pulse animation, expanding ring effect; hover intensifies glow.
-- Page background has two large ambient glows (lime + violet) in top-left/bottom-right that "breathe" permanently — always-on by user preference, not only on interaction.
-- Celebration feedback is layered: confetti rides on top of existing fireworks.
-- Respects `prefers-reduced-motion`: confetti, fireworks, pulse/ring, and background animations are disabled for reduced-motion users (they get a friendly toast instead).
+- Primary CTA: lime glow, gentle pulse, expanding ring effect; hover intensifies glow. Now secondary to the auto-running celebration.
+- Ambient page background: two large "breathing" glows (lime + violet, top-left/bottom-right), always-on by user preference.
+- Confetti: 160 pieces, seven bright colors (lime, pink, teal, violet, gold, orange, white), launched from both bottom corners, tumbling, fluttering, fading.
+- Celebration is layered: confetti rides on top of fireworks.
+- Reduced motion: all auto animations, confetti, pulse/ring, and background breathing are disabled for reduced-motion users (friendly toast instead).
 
 ## Decisions, constraints & rationale
 
-- Animation-based emphasis (glow + pulse + ring) chosen so the launch button is unmistakably the primary action.
-- Ambient animation is persistent by design (user's explicit preference).
-- Accessibility constraint: decorative animation must degrade gracefully under reduced-motion; confetti follows the same pattern.
+- Continuous auto-celebration loop (interval-based repeats, every few seconds) chosen per user request so the celebration needs no interaction; button kept for an on-demand bigger burst.
+- Loop pauses when the tab is hidden (visibility-based) to avoid wasted work.
+- Accessibility constraint: decorative animation must degrade gracefully under reduced-motion; auto loop and confetti both follow this.
+- Ambient background animation is persistent by explicit user preference.
 - Build verification is part of the change workflow.
-- Known environment note: a "Cannot write private member" dev-server error is a serve-process hiccup, not a code problem — restarting the dev server clears it; project compiles cleanly.
+- Known environment note: "Cannot write private member" dev-server error is a serve-process hiccup, not a code problem — restarting the dev server clears it; project compiles cleanly.
 
 ## Open questions & assumptions
 
-- The celebration action's broader purpose (what it ultimately launches) is not yet documented.
-- Lime highlight may or may not belong to a defined palette; violet and the seven confetti colors were chosen without a broader theme definition.
-- Confirm whether always-on background pulse should extend reduced-motion handling beyond current behavior (it currently does respect it).
+- Broader purpose of the celebration (what it ultimately launches) is undocumented.
+- Lime/violet highlights and the seven confetti colors were chosen without a broader palette/theme definition.
+- Interval cadence (few seconds) is an assumption; user hasn't specified exact timing.
+- Reduced-motion users currently see no auto animation — confirm whether any static fallback celebration should exist for them.
