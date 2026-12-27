@@ -108,23 +108,23 @@ export class App implements AfterViewInit, OnDestroy {
 
       if (!this.documentVisible || !this.ctx) return;
 
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 2; i++) {
 
         this.addTimeout(() => {
 
           this.burst(
             this.width * (0.1 + Math.random() * 0.8),
             this.height * (0.12 + Math.random() * 0.5),
-            65
+            40
           );
 
-        }, i * 150);
+        }, i * 40);
 
       }
 
       this.burstConfetti();
 
-    }, 500);
+    }, 50);
 
   }
 
@@ -312,7 +312,7 @@ export class App implements AfterViewInit, OnDestroy {
   // Create confetti pieces spreading across the screen
   private burstConfetti(): void {
 
-    const count = 160;
+    const count = 24;
 
     for (let i = 0; i < count; i++) {
 
