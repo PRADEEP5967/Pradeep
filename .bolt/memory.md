@@ -16,15 +16,14 @@
 - Ambient background: two large "breathing" glows (lime + violet, top-left/bottom-right), always-on by user preference.
 - Confetti: 160 pieces, seven bright colors (lime, pink, teal, violet, gold, orange, white), from both bottom corners, tumbling, fluttering, fading.
 - Confetti rides on top of fireworks (layered celebration).
-- Current pacing: bursts every ~2 seconds, 5 bursts per round, quick stagger between bursts (user asked for increased speed; previously ~4s / 3 bursts).
-- Reduced motion: auto animations, confetti, pulse/ring, and background breathing all disabled for reduced-motion users (friendly toast instead).
+- Current pacing: bursts every **0.5 seconds** (twice per second), 5 bursts per round, continuous loop. History: ~4s → ~2s → 0.5s per repeated user speed-up requests; screen is now very busy and rounds stack visually.
 
 ## Decisions, constraints & rationale
 
 - Continuous auto-celebration loop chosen per user request so no interaction is needed; button kept for on-demand bigger burst.
-- User requested faster pacing → cadence tightened to ~2s intervals, 5 bursts per round, faster burst stagger.
+- User repeatedly pushed for faster cadence; latest is 0.5s intervals. Offered alternative (reduce bursts per round instead of interval) if it feels too crowded — not yet accepted.
 - Loop pauses when tab hidden (visibility-based) to avoid wasted work.
-- Accessibility constraint: decorative animation degrades gracefully under reduced motion.
+- Accessibility: decorative animation degrades gracefully under reduced motion (friendly toast instead; pulse/ring, confetti, background breathing all disabled).
 - Ambient background animation persistent by explicit user preference.
 - Build verification is part of the change workflow.
 - Known environment note: "Cannot write private member" dev-server error is a serve-process hiccup — restarting dev server clears it; project compiles cleanly.
@@ -33,5 +32,5 @@
 
 - Broader purpose of the celebration is undocumented.
 - Lime/violet highlights and confetti palette chosen without a broader theme definition.
-- Exact cadence (~2s) is tuned by iteration, not a specified requirement — may need further speed adjustments.
+- 0.5s cadence is extremely fast — may need tuning (e.g. fewer bursts per round) if it overwhelms.
 - Reduced-motion users see no auto animation — confirm whether a static fallback celebration should exist for them.

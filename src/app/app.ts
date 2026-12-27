@@ -124,7 +124,7 @@ export class App implements AfterViewInit, OnDestroy {
 
       this.burstConfetti();
 
-    }, 2000);
+    }, 500);
 
   }
 
