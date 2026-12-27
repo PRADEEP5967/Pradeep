@@ -108,23 +108,23 @@ export class App implements AfterViewInit, OnDestroy {
 
       if (!this.documentVisible || !this.ctx) return;
 
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 5; i++) {
 
         this.addTimeout(() => {
 
           this.burst(
             this.width * (0.1 + Math.random() * 0.8),
             this.height * (0.12 + Math.random() * 0.5),
-            55
+            65
           );
 
-        }, i * 260);
+        }, i * 150);
 
       }
 
       this.burstConfetti();
 
-    }, 4200);
+    }, 2000);
 
   }
 
