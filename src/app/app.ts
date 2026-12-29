@@ -78,15 +78,16 @@ export class App implements AfterViewInit, OnDestroy {
     '#75e7d2'
   ];
 
-  private readonly confettiColors = [
-    '#d8ff65',
-    '#ff9acb',
-    '#75e7d2',
-    '#a99aff',
-    '#ffd166',
-    '#ff8f5e',
-    '#ffffff'
-  ];
+  private readonly palettes: Record<string, string[]> = {
+    classic: ['#d8ff65', '#ffffff', '#a99aff', '#ff9acb', '#75e7d2'],
+    sunset: ['#ff9a5c', '#ffd166', '#ff5c7a', '#ff7ab8', '#fff0b8'],
+    ocean: ['#5cd6ff', '#75e7d2', '#4a7dff', '#a8f0ff', '#ffffff'],
+    candy: ['#ff9acb', '#fff0a8', '#c79aff', '#ffc4e1', '#ffffff'],
+    rainbow: ['#ff5c5c', '#ffb35c', '#d8ff65', '#5cd6ff', '#c79aff']
+  };
+
+  private fireworksColors = [...this.palettes['classic']];
+  private confettiColors = [...this.palettes['classic']];
 
   ngAfterViewInit(): void {
     this.initializeRevealAnimation();
@@ -94,7 +95,36 @@ export class App implements AfterViewInit, OnDestroy {
     this.initializeCountdown();
     this.initializeFireworks();
     this.initializeButtons();
+    this.initializePalettePicker();
     this.initializeCelebrationLoop();
+  }
+
+  // Color theme swatches for fireworks and confetti
+  private initializePalettePicker(): void {
+
+    const swatches =
+      this.host.nativeElement.querySelectorAll('.swatch');
+
+    swatches.forEach((swatch: Element) => {
+
+      swatch.addEventListener('click', () => {
+
+        const name =
+          (swatch as HTMLElement).dataset['palette'] || 'classic';
+
+        this.fireworksColors = [...this.palettes[name]];
+        this.confettiColors = [...this.palettes[name]];
+
+        swatches.forEach((other: Element) => {
+          other.classList.remove('is-active');
+        });
+
+        swatch.classList.add('is-active');
+
+      });
+
+    });
+
   }
 
   // Continuous celebration: fireworks and confetti on repeat
@@ -401,8 +431,8 @@ export class App implements AfterViewInit, OnDestroy {
 
         r: Math.random() * 2 + 0.7,
 
-        c: this.palette[
-          Math.floor(Math.random() * this.palette.length)
+        c: this.fireworksColors[
+          Math.floor(Math.random() * this.fireworksColors.length)
         ]
 
       });

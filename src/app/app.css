@@ -56,6 +56,10 @@
     .bg-glow{position:fixed;z-index:-2;width:min(60vw,640px);aspect-ratio:1;border-radius:50%;pointer-events:none;filter:blur(90px);left:12%;top:-10%;background:radial-gradient(circle,rgba(216,255,101,.16),rgba(216,255,101,.05) 45%,transparent 70%);animation:bgPulse 6s ease-in-out infinite}
     .bg-glow-2{left:auto;right:-14%;top:auto;bottom:-18%;background:radial-gradient(circle,rgba(155,140,255,.14),rgba(155,140,255,.05) 45%,transparent 70%);animation-delay:-3s}
     @keyframes bgPulse{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+    .palette-picker{display:flex;align-items:center;gap:10px;margin-top:22px}
+    .swatch{width:26px;height:26px;padding:0;border-radius:50%;background:conic-gradient(var(--sw) 0 33%,var(--sw2) 33% 66%,var(--sw3) 66% 100%);border:2px solid rgba(255,255,255,.25);transition:.22s}
+    .swatch:hover{transform:translateY(-3px) scale(1.12)}
+    .swatch.is-active{border-color:var(--ink);box-shadow:0 0 14px rgba(216,255,101,.45);transform:scale(1.12)}
     .ghost{background:rgba(255,255,255,.045);color:#f2f2f7;border:1px solid var(--line)}
     .visual{position:relative;min-height:475px;display:grid;place-items:center}
     .orbit{position:absolute;width:min(420px,90vw);aspect-ratio:1;border:1px solid rgba(255,255,255,.11);border-radius:50%;animation:rotate 38s linear infinite}
