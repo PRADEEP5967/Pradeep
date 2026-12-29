@@ -121,6 +121,8 @@ export class App implements AfterViewInit, OnDestroy {
 
         swatch.classList.add('is-active');
 
+        this.showToast('Color theme changed ✨');
+
       });
 
     });
@@ -665,6 +667,12 @@ export class App implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
 
     this.observer?.disconnect();
+
+    this.host.nativeElement
+      .querySelectorAll('.swatch')
+      .forEach((swatch: Element) => {
+        swatch.replaceWith(swatch.cloneNode(true));
+      });
 
     window.removeEventListener(
       'pointermove',
